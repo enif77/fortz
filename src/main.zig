@@ -37,7 +37,7 @@ pub fn main() !void {
     // List all arguments.
     var i: i32 = 0;
     for (args) |arg| {
-        log.debug("Argument {d}: {s}\n", .{i, arg});
+        log.debug("Argument {d}: {s}", .{i, arg});
         i += 1;
     }
 
