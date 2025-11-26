@@ -55,16 +55,15 @@ pub fn build(b: *std.Build) void {
         });
 
         test_step.dependOn(&b.addRunArtifact(heap_stack_internal_tests).step);
-        
 
-        // const evaluator_tests = b.addTest(.{
-        //     .name = "evaluator-tests",
-        //     .root_module = b.createModule(.{ 
-        //         .root_source_file = b.path("src/evaluator.zig"),
-        //         .target = b.resolveTargetQuery(test_target),
-        //     }),
-        // });
+        const evaluator_tests = b.addTest(.{
+            .name = "evaluator-tests",
+            .root_module = b.createModule(.{ 
+                .root_source_file = b.path("src/evaluator.zig"),
+                .target = b.resolveTargetQuery(test_target),
+            }),
+        });
         
-        // test_step.dependOn(&b.addRunArtifact(evaluator_tests).step);
+        test_step.dependOn(&b.addRunArtifact(evaluator_tests).step);
     }
 }
