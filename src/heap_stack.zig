@@ -44,7 +44,7 @@ pub const HeapStack = struct {
         }
 
         /// Frees the resources used by the private part of the heap stack.
-        pub fn free(self: *Private) void {
+        pub fn deinit(self: *Private) void {
             self.allocator.free(self.data);
             self.data = undefined;
             self.dp = undefined;
@@ -63,8 +63,8 @@ pub const HeapStack = struct {
     }
 
     /// Frees the resources used by the heap stack.
-    pub fn free(self: *HeapStack) void {
-        self.private.free();
+    pub fn deinit(self: *HeapStack) void {
+        self.private.deinit();
     }
 
     /// If count is greater than zero, reserves the count address units of data space.

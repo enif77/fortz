@@ -59,7 +59,7 @@ fn eval(allocator: Allocator, source: []const u8) !void {
     log.debug("Source:\n{s}", .{source});
 
     var hs = try heap_stack.HeapStack.init(allocator, 256);
-    defer hs.free();
+    defer hs.deinit();
 
     try hs.push(123);
     const value = try hs.pop();
