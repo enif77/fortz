@@ -3,6 +3,8 @@ const Allocator = std.mem.Allocator;
 const log = std.log.scoped(.main);
 
 const io = @import("io.zig");
+const heap_stack = @import("heap_stack.zig");
+
 
 // https://ziglang.org/documentation/master/std/#std.log
 pub const std_options: std.Options = .{
@@ -17,8 +19,14 @@ pub const std_options: std.Options = .{
 pub fn main() !void {
     io.println("Fortz v1.0.0", .{});
 
-    const args = try std.process.argsAlloc(std.heap.page_allocator);
-    defer std.process.argsFree(std.heap.page_allocator, args);
+    // Allocator used for all allocations.
+    const allocator = std.heap.page_allocator;
+
+    // Allocate command line arguments. Freeing is handled automatically.
+    const args = try std.process.argsAlloc(allocator);
+    defer std.process.argsFree(allocator, args);
+
+    // Check if the correct number of arguments were provided.
     if (args.len < 2)
     {
         io.println("Usage: fortz file.fz", .{});
@@ -26,19 +34,37 @@ pub fn main() !void {
         return;
     }
 
-    // var i: i32 = 0;
-    // for (args) |arg| {
-    //     std.debug.print("Argument {d}: {s}\n", .{i, arg});
-    //     i += 1;
-    // }
+    // List all arguments.
+    var i: i32 = 0;
+    for (args) |arg| {
+        log.debug("Argument {d}: {s}\n", .{i, arg});
+        i += 1;
+    }
 
-    const source = try load_source(std.heap.page_allocator, args[1]);
-    defer std.heap.page_allocator.free(source);
+    // Load the source file. Freeing is handled automatically.
+    const source = try load_source(allocator, args[1]);
+    defer allocator.free(source);
 
+    // Evaluate the source code.
+    try eval(allocator, source);
+
+    // We are done.
+    io.println("Ok", .{});
+}
+
+
+// Evaluates the source code.
+fn eval(allocator: Allocator, source: []const u8) !void {
     // The {s} is a format for printing a string value.
     log.debug("Source:\n{s}", .{source});
 
-    io.println("Ok", .{});
+    var hs = try heap_stack.HeapStack.init(allocator, 256);
+    defer hs.free();
+
+    try hs.push(123);
+    const value = try hs.pop();
+
+    log.debug("Popped value: {d}", .{value});
 }
 
 
