@@ -1,5 +1,6 @@
 const std = @import("std");
 const Allocator = std.mem.Allocator;
+const log = std.log.scoped(.heap_stack);
 
 /// Heap and stack related errors.
 pub const HeapStackError = error {
@@ -57,14 +58,20 @@ pub const HeapStack = struct {
 
     /// Initializes a new heap stack.
     pub fn init(allocator: Allocator, n: usize) !HeapStack {
-        return HeapStack {
+        const result = HeapStack {
             .private = try Private.init(allocator, n)
         };
+
+        log.debug("HeapStack for {d} data items initialized", .{n});
+
+        return result;
     }
 
     /// Frees the resources used by the heap stack.
     pub fn deinit(self: *HeapStack) void {
         self.private.deinit();
+        
+        log.debug("HeapStack deinitialized", .{});
     }
 
     /// If count is greater than zero, reserves the count address units of data space.

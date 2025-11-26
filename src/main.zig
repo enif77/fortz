@@ -3,7 +3,7 @@ const Allocator = std.mem.Allocator;
 const log = std.log.scoped(.main);
 
 const io = @import("io.zig");
-const heap_stack = @import("heap_stack.zig");
+const evaluator = @import("evaluator.zig");
 
 
 // https://ziglang.org/documentation/master/std/#std.log
@@ -46,25 +46,12 @@ pub fn main() !void {
     defer allocator.free(source);
 
     // Evaluate the source code.
-    try eval(allocator, source);
+    var e = try evaluator.Evaluator.init(allocator, 256);
+    defer e.deinit();
+    try e.eval(source);
 
     // We are done.
     io.println("Ok", .{});
-}
-
-
-// Evaluates the source code.
-fn eval(allocator: Allocator, source: []const u8) !void {
-    // The {s} is a format for printing a string value.
-    log.debug("Source:\n{s}", .{source});
-
-    var hs = try heap_stack.HeapStack.init(allocator, 256);
-    defer hs.deinit();
-
-    try hs.push(123);
-    const value = try hs.pop();
-
-    log.debug("Popped value: {d}", .{value});
 }
 
 
