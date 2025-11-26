@@ -18,6 +18,7 @@ pub fn main() !void {
     io.println("Fortz v1.0.0", .{});
 
     const args = try std.process.argsAlloc(std.heap.page_allocator);
+    defer std.process.argsFree(std.heap.page_allocator, args);
     if (args.len < 2)
     {
         io.println("Usage: fortz file.fz", .{});
