@@ -70,7 +70,7 @@ pub const HeapStack = struct {
     /// Frees the resources used by the heap stack.
     pub fn deinit(self: *HeapStack) void {
         self.private.deinit();
-        
+
         log.debug("HeapStack deinitialized", .{});
     }
 
@@ -242,7 +242,7 @@ pub const HeapStack = struct {
 
 test "init() initializes a new heap stack with correct default values" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     try std.testing.expectEqual(0, stack.private.dp);
 
@@ -253,7 +253,7 @@ test "init() initializes a new heap stack with correct default values" {
 
 test "init() zero-initializes the data buffer" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     // Check that the memory is zero-initialized.
     for (stack.private.data) |item| {
@@ -264,7 +264,7 @@ test "init() zero-initializes the data buffer" {
 
 test "allot() reserves and releases data space correctly" {
     var stack = try HeapStack.init(std.testing.allocator, 20);
-    defer stack.free();
+    defer stack.deinit();
 
     // Reserve 10 units of data space
     try stack.allot(10);
@@ -282,7 +282,7 @@ test "allot() reserves and releases data space correctly" {
 
 test "allot() returns IndexOutOfBounds error when reserving more space than available" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     const result = stack.allot(@intCast(stack.private.data.len + 1));
 
@@ -292,7 +292,7 @@ test "allot() returns IndexOutOfBounds error when reserving more space than avai
 
 test "allot() returns IndexOutOfBounds error when releasing more space than allocated" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     const result = stack.allot(-1);
 
@@ -302,7 +302,7 @@ test "allot() returns IndexOutOfBounds error when releasing more space than allo
 
 test "here() returns the current data pointer value" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     try std.testing.expectEqual(0, stack.here());
 
@@ -313,7 +313,7 @@ test "here() returns the current data pointer value" {
 
 test "push() adds items to the stack" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     try stack.push(10);
     try stack.push(20);
@@ -328,7 +328,7 @@ test "push() adds items to the stack" {
 
 test "push() returns StackOverflow error when the stack is full" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     stack.private.sp = -1;
 
@@ -340,7 +340,7 @@ test "push() returns StackOverflow error when the stack is full" {
 
 test "pop() removes and returns the topmost item from the stack" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     try stack.push(10);
     try stack.push(20);
@@ -356,7 +356,7 @@ test "pop() removes and returns the topmost item from the stack" {
 
 test "pop() returns StackUnderflow error when the stack is empty" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     const result = stack.pop();
 
@@ -366,7 +366,7 @@ test "pop() returns StackUnderflow error when the stack is empty" {
 
 test "peek() returns the topmost item without removing it" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     try stack.push(10);
     try stack.push(20);
@@ -384,7 +384,7 @@ test "peek() returns the topmost item without removing it" {
 
 test "peek() returns StackUnderflow error when the stack is empty" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     const result = stack.peek();
 
@@ -394,7 +394,7 @@ test "peek() returns StackUnderflow error when the stack is empty" {
 
 test "pick() returns the correct item from the stack" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     try stack.push(10);
     try stack.push(20);
@@ -408,7 +408,7 @@ test "pick() returns the correct item from the stack" {
 
 test "pick() returns StackUnderflow error when the stack is empty" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     const result = stack.pick(0);
 
@@ -418,7 +418,7 @@ test "pick() returns StackUnderflow error when the stack is empty" {
 
 test "pick() returns StackUnderflow error when the index is greater or equal than the number of items on the stack" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     try stack.push(10);
     try stack.push(20);
@@ -431,7 +431,7 @@ test "pick() returns StackUnderflow error when the index is greater or equal tha
 
 test "get() returns value at specified index" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
     const value_index: usize = 5;
     const value: i32 = 10;
 
@@ -445,7 +445,7 @@ test "get() returns value at specified index" {
 
 test "get() returns IndexOutOfBounds error when index is out of bounds" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     const result = stack.get(stack.private.data.len);
 
@@ -455,7 +455,7 @@ test "get() returns IndexOutOfBounds error when index is out of bounds" {
 
 test "set() sets value at specified index" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
     const value_index: usize = 5;
 
     try stack.set(value_index, 42);
@@ -466,7 +466,7 @@ test "set() sets value at specified index" {
 
 test "set() returns IndexOutOfBounds error when index is out of bounds" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     const result = stack.set(stack.private.data.len, 42);
 
@@ -476,7 +476,7 @@ test "set() returns IndexOutOfBounds error when index is out of bounds" {
 
 test "get_capacity() returns data.len" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     try std.testing.expectEqual(stack.private.data.len, stack.get_capacity());
 }
@@ -484,7 +484,7 @@ test "get_capacity() returns data.len" {
 
 test "get_count() returns 0 it stack is empty" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     try std.testing.expectEqual(0, stack.get_count());
 }
@@ -492,7 +492,7 @@ test "get_count() returns 0 it stack is empty" {
 
 test "get_count() returns the number of pushed items" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     try stack.push(5);
     try stack.push(4);
@@ -504,7 +504,7 @@ test "get_count() returns the number of pushed items" {
 
 test "get_top() returns data.len when stack is empty" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     const top = stack.get_top();
 
@@ -514,7 +514,7 @@ test "get_top() returns data.len when stack is empty" {
 
 test "get_top() returns 0 when stack is full" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     stack.private.sp = -1;
 
@@ -526,7 +526,7 @@ test "get_top() returns 0 when stack is full" {
 
 test "get_top() returns sp + 1 when stack is not empty or full" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     try stack.push(10);
     try stack.push(20);
@@ -540,7 +540,7 @@ test "get_top() returns sp + 1 when stack is not empty or full" {
 
 test "is_empty() returns true when sp is greater or equal to data.len - 1" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     stack.private.sp = @intCast(stack.private.data.len - 1);
 
@@ -550,7 +550,7 @@ test "is_empty() returns true when sp is greater or equal to data.len - 1" {
 
 test "is_empty() returns false when sp less than data.len - 1" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     stack.private.sp = @intCast(stack.private.data.len - 2);
 
@@ -560,7 +560,7 @@ test "is_empty() returns false when sp less than data.len - 1" {
 
 test "is_full() returns true when sp is less than 0" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     stack.private.sp = -1;
 
@@ -570,7 +570,7 @@ test "is_full() returns true when sp is less than 0" {
 
 test "is_full() returns false when sp greater or equal 0" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     stack.private.sp = 0;
 
@@ -580,7 +580,7 @@ test "is_full() returns false when sp greater or equal 0" {
 
 test "clear() sets stack pointer to data.len - 1" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
     try stack.push(1);
     try stack.push(2);
 
@@ -596,7 +596,7 @@ test "clear() sets stack pointer to data.len - 1" {
 
 test "clear() does not remove pushed data" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
     const value_index: usize = @intCast(stack.private.sp);
     try stack.push(123);
 
@@ -612,7 +612,7 @@ test "clear() does not remove pushed data" {
 
 test "get_byte_buffer_slice() returns correct byte slice for valid range" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     // Set some values in the stack
     try stack.set(0, 0x11223344);
@@ -633,7 +633,7 @@ test "get_byte_buffer_slice() returns correct byte slice for valid range" {
 
 test "get_byte_buffer_slice() changes correct bytes when used" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     var bytes_slice = try stack.get_byte_buffer_slice(1, 1);
 
@@ -650,7 +650,7 @@ test "get_byte_buffer_slice() changes correct bytes when used" {
 
 test "get_byte_buffer_slice() returns IndexOutOfBounds error when range exceeds data length" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     const result = stack.get_byte_buffer_slice(5, 10);
 
@@ -660,7 +660,7 @@ test "get_byte_buffer_slice() returns IndexOutOfBounds error when range exceeds 
 
 test "get_byte_buffer_slice() returns IndexOutOfBounds error when from_index is out of bounds" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     const result = stack.get_byte_buffer_slice(300, 1);
 
@@ -670,7 +670,7 @@ test "get_byte_buffer_slice() returns IndexOutOfBounds error when from_index is 
 
 test "get_byte_buffer_slice() returns IndexOutOfBounds error when items_count is zero but from_index is invalid" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     const result = stack.get_byte_buffer_slice(300, 0);
 
@@ -680,7 +680,7 @@ test "get_byte_buffer_slice() returns IndexOutOfBounds error when items_count is
 
 test "get_byte_buffer_slice() returns empty slice when items_count is zero and from_index is valid" {
     var stack = try HeapStack.init(std.testing.allocator, 10);
-    defer stack.free();
+    defer stack.deinit();
 
     const result = try stack.get_byte_buffer_slice(0, 0);
 
