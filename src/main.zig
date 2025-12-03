@@ -20,7 +20,9 @@ pub fn main() !void {
     io.println("Fortz v1.0.0", .{});
 
     // Allocator used for all allocations.
-    const allocator = std.heap.page_allocator;
+    var gpa = std.heap.GeneralPurposeAllocator(.{}) {};
+    defer if (gpa.deinit() != .ok) @panic("Memory leak detected!");
+    const allocator = gpa.allocator();
 
     // Allocate command line arguments. Freeing is handled automatically.
     const args = try std.process.argsAlloc(allocator);
